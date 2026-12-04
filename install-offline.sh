@@ -190,7 +190,33 @@ if [[ ! -d "$ROOT/fa-local-auth/market" ]]; then
 fi
 
 echo "[5/6] ????..."
-docker compose -f "$ROOT/docker-compose.yml" --env-file "$ROOT/.env" up -d
+docker compose -f "$ROOT/docker-compose.yml" --env-file "$ROOT/.env" up -d || true
+
+# First boot of MySQL can take 60-120s. Wait for faDB to be healthy, then bring up dependents.
+DB_CTN="$(docker ps -a --format '{{.Names}}' | grep -E 'faDB' | head -1)"
+echo "[5/6] waiting for faDB healthy..."
+for i in $(seq 1 80); do
+  st="$(docker inspect -f '{{.State.Health.Status}}' "$DB_CTN" 2>/dev/null || echo unknown)"
+  if [[ "$st" == "healthy" ]]; then
+    echo "[5/6] faDB healthy (try=$i)"
+    break
+  fi
+  sleep 3
+done
+docker compose -f "$ROOT/docker-compose.yml" --env-file "$ROOT/.env" up -d || true
+
+# Wait for fa_service healthy (node app boots slowly)
+SVC_CTN="$(docker ps -a --format '{{.Names}}' | grep -E 'fa_service|faService' | head -1)"
+echo "[5/6] waiting for fa_service healthy..."
+for i in $(seq 1 80); do
+  st="$(docker inspect -f '{{.State.Health.Status}}' "$SVC_CTN" 2>/dev/null || echo unknown)"
+  if [[ "$st" == "healthy" ]]; then
+    echo "[5/6] fa_service healthy (try=$i)"
+    break
+  fi
+  sleep 3
+done
+docker compose -f "$ROOT/docker-compose.yml" --env-file "$ROOT/.env" up -d || true
 
 echo "[6/6] ?? configurationFA.txt + ??????..."
 for i in $(seq 1 90); do

@@ -28,7 +28,8 @@ services:
       test: ["CMD", "mysqladmin", "ping", "-hfaDB", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 30
+      start_period: 120s
     networks:
       - fa_bridge
 
@@ -95,7 +96,8 @@ services:
       test: ["CMD", "nc", "-z", "0.0.0.0", "8001"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 30
+      start_period: 180s
     networks:
       - fa_bridge
 
