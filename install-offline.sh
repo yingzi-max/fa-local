@@ -131,6 +131,23 @@ fi
 sysctl vm.overcommit_memory=1 >/dev/null || true
 
 echo "[2/6] ????..."
+# ensure docker image tarball exists (git clone only ships source files)
+if [[ ! -f "$ROOT/images/fa-stack.tar" ]]; then
+  echo "[0/6] images/fa-stack.tar not found, downloading distribution package..."
+  mkdir -p "$ROOT/images"
+  TMPDIR_FA="$(mktemp -d)"
+  PKG_URL="${FA_PKG_URL:-https://pub-d439d5a58a2c4c3e91d9a2bb2d61e7c4.r2.dev/fa-local-distribution.tar.gz}"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fL --progress-bar -o "$TMPDIR_FA/dist.tar.gz" "$PKG_URL"
+  else
+    wget -O "$TMPDIR_FA/dist.tar.gz" "$PKG_URL"
+  fi
+  tar -xzf "$TMPDIR_FA/dist.tar.gz" -C "$TMPDIR_FA"
+  cp "$TMPDIR_FA/fa-local-distribution/images/fa-stack.tar" "$ROOT/images/fa-stack.tar"
+  rm -rf "$TMPDIR_FA"
+  echo "[0/6] image package ready"
+fi
+
 docker load -i "$ROOT/images/fa-stack.tar"
 
 # rebuild license-local image from bundled sources (ensures market/catalog present)
@@ -217,17 +234,24 @@ docker compose -f "$ROOT/docker-compose.yml" --env-file "$ROOT/.env" restart faS
 sleep 6
 
 echo
-echo "=========================================="
-echo " ????"
-if [[ -f "$ROOT/configurationFA.txt" ]]; then
-  cat "$ROOT/configurationFA.txt"
-else
-  echo "??? configurationFA.txt????: docker compose ps && docker logs fa_service"
-fi
 IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
-ENT="$(grep -E '^??:' "$ROOT/configurationFA.txt" 2>/dev/null | awk '{print $2}' || true)"
-if [[ -n "$IP" && -n "$ENT" ]]; then
-  echo "??: http://${IP}/${ENT}/source-config"
+ENT="$(sed -n '2s/.*: *//p' "$ROOT/configurationFA.txt" 2>/dev/null || true)"
+PWDFA="$(sed -n '4s/.*: *//p' "$ROOT/configurationFA.txt" 2>/dev/null || true)"
+echo "=========================================="
+echo " INSTALL COMPLETE"
+echo "=========================================="
+if [[ -f "$ROOT/configurationFA.txt" && -n "$ENT" ]]; then
+  echo ""
+  echo "访问入口（用浏览器打开）："
+  echo "http://${IP}/${ENT}/"
+  echo ""
+  echo "user: admin"
+  echo "password: ${PWDFA}"
+else
+  echo "configurationFA.txt not generated yet."
+  echo "check: docker compose ps && docker logs fa_service"
+  [[ -f "$ROOT/configurationFA.txt" ]] && cat "$ROOT/configurationFA.txt"
 fi
-echo "????: $ROOT"
+echo ""
+echo "部署目录: $ROOT"
 echo "=========================================="
