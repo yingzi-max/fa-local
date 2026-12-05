@@ -259,12 +259,16 @@ docker exec "$REDIS_CTN" redis-cli -a "$REDIS_PASSWORD" DEL errorAcc >/dev/null 
 docker compose -f "$ROOT/docker-compose.yml" --env-file "$ROOT/.env" restart faService >/dev/null 2>&1 || true
 sleep 6
 
-# 补全后台菜单（应用自带 seed 只写入部分菜单，这里从容器内 menu.json 全量补种）
+# 补全后台菜单（应用自带 seed 只写入部分菜单，这里合并 根+base 两个 menu.json 全量补种）
 echo "[7/6] 补全后台菜单..."
 DB_CTN2="$(docker ps --format '{{.Names}}' | grep -E 'faDB' | head -1)"
 docker cp fa_service:/app/menu.json "$ROOT/menu.json" 2>/dev/null || true
+docker cp fa_service:/app/dist/modules/base/menu.json "$ROOT/menu.base.json" 2>/dev/null || true
 if [[ -f "$ROOT/menu.json" ]] && command -v python3 >/dev/null 2>&1; then
-  python3 "$ROOT/scripts/seed-menu.py" "$ROOT/menu.json" "$MYSQL_ROOT_PASSWORD" "$DB_CTN2" || true
+  if [[ ! -f "$ROOT/menu.base.json" ]]; then
+    cp "$ROOT/menu.json" "$ROOT/menu.base.json"
+  fi
+  python3 "$ROOT/scripts/seed-menu.py" "$ROOT/menu.json" "$ROOT/menu.base.json" "$MYSQL_ROOT_PASSWORD" "$DB_CTN2" || true
 else
   echo "[7/6] 跳过(缺 menu.json 或 python3)"
 fi
