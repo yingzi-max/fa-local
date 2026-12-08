@@ -120,26 +120,6 @@ var LOCK_CONFIG = {
       })
       .catch(function () {
         wrapper.classList.add("error"); err.style.display = "block"; btn.disabled = false; input.focus();
-      }); })
-      .then(function (res) {
-        if (res && (res.success === true || res.code === 0 || res.code === 1000)) {
-          if (LOCK_CONFIG.nextUrl) {
-            window.location.href = LOCK_CONFIG.nextUrl;
-          } else {
-            window.location.reload();
-          }
-        } else {
-          wrapper.classList.add("error");
-          err.style.display = "block";
-          btn.disabled = false;
-          input.focus();
-        }
-      })
-      .catch(function () {
-        wrapper.classList.add("error");
-        err.style.display = "block";
-        btn.disabled = false;
-        input.focus();
       });
   }
 
