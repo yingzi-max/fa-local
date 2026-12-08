@@ -3,6 +3,7 @@
 
 OK_MARKERS = ("doReceiveSbid", "/sbid/notice/", "/muc/d/", "doReceive")
 BAD_MARKERS = ("ログインできません", "パスワードが正しく", "パスワードに誤り", "認証に失敗")
+LOCKED_MARKERS = ("ログインを制限", "パスワードでのログインを制限", "制限しました")
 EXPIRED_MARKERS = ("セッションの有効期限", "最初から操作をやり直して")
 MAINT_MARKERS = ("apology", "メンテナンス", "ご利用いただけません")
 BLOCK_MARKERS = ("403 Forbidden", "Forbidden", "アクセスが集中", "しばらく時間をおいて")
@@ -36,6 +37,8 @@ def classify(status, location, body, final_url=""):
             return "maintenance", "短跳转/维护页（%d bytes）" % len(text)
         if any(k in text for k in EXPIRED_MARKERS):
             return "expired", "セッションの有効期限（ticket/cookie 失效）"
+        if any(k in text for k in LOCKED_MARKERS):
+            return "locked", "账号被软银锁定（错误次数过多，次日 0 点自动解锁）"
         if any(k in text for k in BAD_MARKERS):
             return "bad", "页面提示登录失败"
         if any(k in text for k in MAINT_MARKERS):
