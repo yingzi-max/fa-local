@@ -58,7 +58,25 @@ python sb_batch.py --limit 5             # 真跑 5 条并回写
 ## 六、实测记录
 
 ```
-GET auth (Android UA)  -> 200, loginForm + ticket 都在
-POST login.php         -> 200, 5013 bytes, 「ログインできません」
-对照：故意错密码       -> 200, 5013 bytes, 文案完全相同
+① 手机号账号（080********）+ 正确密码
+   GET auth (Android UA) -> 200 / 11865 bytes / loginForm + ticket
+   POST login.php        -> 302 -> https://my.softbank.jp/msb/d/auth/doReceiveSbid?code=...&state=...
+   verdict = ok                        ← 成功分支已验证
+
+② 邮箱形式账号（xxx@i.softbank.jp）+ 密码
+   POST login.php        -> 200 / 5013 bytes /「ログインできません」
+   对照：同一账号 + 故意错密码 -> 200 / 5013 bytes / 文案完全相同
+   verdict = bad                       ← 失败分支已验证
+
+③ 拿票但换 Session 提交
+   POST login.php        -> 200 /「セッションの有効期限が切れました」
+   verdict = expired
+
+④ iPhone UA
+   GET auth              -> 200 / 3632 bytes / redirectOkUrl（设备检测页）
+   verdict = blocked
 ```
+
+**结论：登录 ID 用 11 位手机号最稳。** 邮箱形式的 ID 是否能登录取决于该账号本身，
+校验时如果返回 `bad`，先确认号码/密码，不要连续重试（软银有失败次数限制）。
+
