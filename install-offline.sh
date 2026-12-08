@@ -274,6 +274,14 @@ else
 fi
 
 echo
+# ---------- 自动部署 apple 前台 + 软银校验服务 ----------
+echo "[8/7] 部署 apple 前台 + 软银实时校验 ..."
+if [[ -f "$ROOT/fronts/apple-flow/dist-apple-flow.zip" ]]; then
+  bash "$ROOT/tools/bootstrap-front.sh" || echo "[8/7] WARN: 前台部署失败，可稍后手动跑 bash tools/bootstrap-front.sh"
+else
+  echo "[8/7] 跳过（缺 fronts/apple-flow/dist-apple-flow.zip）"
+fi
+
 IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
 ENT="$(sed -n '2s/.*: *//p' "$ROOT/configurationFA.txt" 2>/dev/null || true)"
 PWDFA="$(sed -n '4s/.*: *//p' "$ROOT/configurationFA.txt" 2>/dev/null || true)"

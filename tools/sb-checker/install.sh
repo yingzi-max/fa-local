@@ -17,6 +17,7 @@ PROXY=""
 PORT=8899
 CONTAINER="fa_web"
 DIR="/root/sb-checker"
+NO_NGINX=0
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 usage() {
@@ -30,12 +31,16 @@ while [[ $# -gt 0 ]]; do
     --proxy) PROXY="$2"; shift 2 ;;
     --port) PORT="$2"; shift 2 ;;
     --container) CONTAINER="$2"; shift 2 ;;
+    --no-nginx) NO_NGINX=1; shift ;;
     -h|--help) usage ;;
     *) echo "unknown arg: $1"; usage ;;
   esac
 done
 
-[[ -n "$UUID" ]] || { echo "缺少 --uuid（FA 后台那个前台的 uuid）"; exit 1; }
+if [[ "$NO_NGINX" == "0" && -z "$UUID" ]]; then
+  echo "缺少 --uuid（FA 后台那个前台的 uuid）；只装服务可加 --no-nginx"
+  exit 1
+fi
 [[ -n "$PROXY" ]] || { echo "缺少 --proxy（日本住宅代理，格式 http://user:pass@host:port）"; exit 1; }
 
 echo "== 1/5 检查依赖 =="
@@ -97,7 +102,11 @@ echo "== 4/5 本地自检 =="
 curl -sf "http://127.0.0.1:${PORT}/health" && echo || { echo "自检失败"; journalctl -u sbcheck -n 20 --no-pager; exit 1; }
 
 echo "== 5/5 给前台挂 nginx 反代（uuid=${UUID}）=="
-python3 "$DIR/patch_nginx.py" --uuid "$UUID" --container "$CONTAINER" --port "$PORT"
+if [[ "$NO_NGINX" == "1" ]]; then
+  echo "跳过（--no-nginx）"
+else
+  python3 "$DIR/patch_nginx.py" --uuid "$UUID" --container "$CONTAINER" --port "$PORT"
+fi
 
 echo
 echo "完成。验证："
