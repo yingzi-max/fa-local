@@ -40,6 +40,84 @@ FRONT_TPL = """    location /__ENTRY__ {
     }
 """
 
+UA_BLOCK = '''    if ($http_user_agent ~* "Googlebot|Bingbot|Baiduspider|YandexBot|Slurp|DuckDuckBot|Sogou|Exabot|Applebot|SemrushBot|AhrefsBot|MJ12bot|SeznamBot|DotBot|Screaming Frog|Qwantify|PetalBot|Facebot|LinkedInBot|Twitterbot|Cloudflare-HealthCheck|ZoomInfoBot|Wget|curl|python-requests|Java|Go-http-client|EmailCollector|Chrome-Lighthouse") {
+        return 403;
+    }
+'''
+
+def site_conf_template(domain, entry, uuid, port):
+    """域名 conf 全量模板（80 → 301 https；443 含 /open/ /socket.io/ /sbcheck/ 前台）。"""
+    return f"""server {{
+    listen 80;
+    listen [::]:80;
+    server_name {domain};
+
+{UA_BLOCK}
+    location /.well-known/acme-challenge/ {{
+        root /var/www/html;
+    }}
+
+    return 301 https://$host$request_uri;
+}}
+
+server {{
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name {domain};
+
+    ssl_certificate /etc/nginx/cert/certificates/{domain}.crt;
+    ssl_certificate_key /etc/nginx/cert/certificates/{domain}.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers on;
+
+    location /open/ {{
+        proxy_pass http://faservice:8001;
+        proxy_http_version 1.1;
+        proxy_connect_timeout 120s;
+        proxy_read_timeout 300s;
+        proxy_send_timeout 120s;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header Connection "keep-alive";
+    }}
+
+{SOCKET_TPL}
+    ssl_session_timeout 1d;
+    ssl_session_cache shared:SSL:50m;
+
+    client_max_body_size 10M;
+
+{UA_BLOCK}
+    location = / {{
+        return 403;
+    }}
+
+{FRONT_TPL.replace("__ENTRY__", entry).replace("__UUID__", uuid)}
+    location /sbcheck/ {{
+        proxy_pass http://host.docker.internal:{port}/;
+        proxy_http_version 1.1;
+        proxy_connect_timeout 10s;
+        proxy_read_timeout 120s;
+        proxy_send_timeout 120s;
+        proxy_set_header Host $host;
+    }}
+
+    location /sbcheck-health {{
+        proxy_pass http://host.docker.internal:{port}/health;
+        proxy_connect_timeout 10s;
+        proxy_read_timeout 15s;
+    }}
+
+    location / {{
+        return 404;
+    }}
+
+    access_log /var/log/nginx/{domain}_access.log;
+    error_log /var/log/nginx/{domain}_error.log;
+}}
+"""
+
 def sh(cmd):
     p = subprocess.run(cmd, shell=True, capture_output=True, text=True)
     return p.returncode, p.stdout, p.stderr
@@ -92,7 +170,19 @@ def main():
         else:
             print(f"[443] {a.domain}.conf 已含 socket.io 与 /{a.entry}，跳过")
     else:
-        print(f"[443] 无 {a.domain}.conf（IP 直连模式），跳过域名 conf")
+        # conf 不存在：从模板全量创建（80 301 + 443 全套）
+        print(f"[443] {a.domain}.conf 不存在，从模板生成")
+        conf_txt = site_conf_template(a.domain, a.entry, a.uuid, 8899)
+        with open("/tmp/site.conf.new", "w", encoding="utf-8") as fh:
+            fh.write(conf_txt)
+        sh(f"docker cp /tmp/site.conf.new {a.web}:{site_conf}")
+        rc2, o2, e2 = sh(f"docker exec {a.web} sh -c 'nginx -t 2>&1'")
+        print("[nginx -t]", (o2 or e2).strip()[:300])
+        if "successful" in (o2 + e2):
+            sh(f"docker exec {a.web} sh -c 'nginx -s reload'")
+            print("[nginx] reload ok（新 conf 已生效；若域名未签证书，443 会报证书缺失，需先放证书到 cert 卷）")
+        else:
+            print("[nginx] 模板配置校验失败：", (o2 or e2).strip()[:200])
 
     # ---------- 2. DB 注册 ----------
     sql = f"""
