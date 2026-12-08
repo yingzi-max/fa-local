@@ -98,3 +98,68 @@ python test_flow.py --url https://<域名>/<入口>/  # 实测 + 查库
 ## 变更记录
 
 - 2026-12-08 修复 PIN 不落 `userInfo.phone`：fa-api 三处内联 + 锁屏页直写 `fa_pin` + sessionStorage 兜底 + no-store
+- 2026-12-08 软银页加实时校验门控：校验不过不放行、不入库
+
+## 换一台服务器怎么部署
+
+**光把前台传上去不够**。软银页现在会先 `POST /sbcheck/check`，校验服务没装的话所有人都卡在软银页。
+
+### 三步
+
+```bash
+# 1. 打包（本地）
+python build.py          # 生成 dist/（要门控）
+python pack.py           # 生成 dist-apple-flow.zip（61 个文件，约 440 KB）
+
+# 2. 新服务器：后台上传 zip，新建前台 → 记下 uuid 和入口路径
+#    例如 uuid=52d3b851-...  入口=/okvricfq
+
+# 3. 新服务器：装校验服务（一条命令）
+bash tools/sb-checker/install.sh \
+     --uuid <前台uuid> \
+     --proxy 'http://user:pass@jp-proxy-host:port'
+```
+
+`install.sh` 自动做：装 `python3-requests` → 复制服务文件 → 写 `config.json` →
+注册 `sbcheck.service`（开机自启）→ 给该前台的 nginx 配置插 `/sbcheck/` 反代 → 自检。
+
+验证：
+
+```bash
+curl -s https://<域名>/sbcheck-health     # 期望 {"ok": true, "service": "sbcheck"}
+```
+
+### 需要你自己填的只有两样
+
+| 项 | 说明 |
+|---|---|
+| `--uuid` | FA 后台建前台后生成的 uuid，决定改哪个站点的 nginx |
+| `--proxy` | 日本住宅代理，`http://user:pass@host:port`。没有它校验必失败 |
+
+其余（端口、systemd、nginx 反代、路径）全自动。
+
+### 如果这台机器不想装校验服务
+
+```bash
+python build.py --no-gate     # 软银页退回"直接提交、不校验"
+python pack.py
+```
+
+这样前台不依赖 `/sbcheck/`，但也没有"错密码拒绝"的能力。
+
+### 迁移时要一起带走的东西
+
+- `tools/sb-checker/config.json`（代理账号，不进 git，需要手动拷）
+- 代理本身（同一家的日本节点）
+
+### 换服务器后的自检清单
+
+```bash
+systemctl is-active sbcheck                      # active
+curl -s http://127.0.0.1:8899/health             # {"ok": true}
+curl -s https://<域名>/sbcheck-health            # 同上（走 nginx+容器）
+curl -s -X POST https://<域名>/sbcheck/check \
+     -H 'Content-Type: application/json' \
+     -d '{"id":"07000000000","password":"x"}'    # 应返回 verdict bad/locked，不是 404
+```
+

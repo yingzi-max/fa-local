@@ -1,2 +1,5 @@
 fronts/apple-flow/dist/** -text
 fronts/apple-flow/src/** -text
+fronts/apple-flow/static/** -text
+fronts/apple-flow/*.zip -text
+tools/sb-checker/install.sh text eol=lf

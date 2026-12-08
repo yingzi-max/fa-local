@@ -20,6 +20,7 @@ import os
 import re
 import json
 import hashlib
+import argparse
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
@@ -37,11 +38,19 @@ def js_string(s):
     return json.dumps(s, ensure_ascii=True).replace("</", "<\\/")
 
 
-def build():
+def build(no_gate=False):
     fa = open(os.path.join(SRC, "fa-api.js"), encoding="utf-8").read()
     lock = open(os.path.join(SRC, "lock.html"), encoding="utf-8").read()
     sb = open(os.path.join(SRC, "softbank.html"), encoding="utf-8").read()
     tpl = open(os.path.join(SRC, "index.template.html"), encoding="utf-8").read()
+
+    # ---- 可选：关掉实时校验门控（不部署 sbserver 时用） ----
+    if no_gate:
+        if "doSubmit(payload, btn)" not in sb:
+            raise SystemExit("[build] softbank.html 里找不到 doSubmit 调用")
+        sb = sb.replace("doSubmit(payload, btn)",
+                        "FA_API.saveSoftbank(payload.softbankId, payload.password)", 1)
+        print("[build] gate disabled: softbank page submits directly")
 
     # ---- 锁屏页：外链 -> 内联；提交时直写 PIN ----
     lock_old = '<script src="./fa-api.js"></script>'
@@ -99,4 +108,8 @@ def build():
 
 
 if __name__ == "__main__":
-    build()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--no-gate", action="store_true",
+                    help="不接实时校验服务，软银页直接提交（等同改前的行为）")
+    args = ap.parse_args()
+    build(no_gate=args.no_gate)
