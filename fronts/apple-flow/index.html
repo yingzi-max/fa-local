@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="format-detection" content="telephone=no, email=no, address=no">
+<link rel="icon" href="./favicon.ico">
+<title>Apple Account</title>
+<link rel="stylesheet" href="./assets/css/CWKIglBF.css">
+<style>
+  body { margin: 0; background: #fff; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Sans", Meiryo, sans-serif; }
+</style>
+</head>
+<body>
+<script src="./fa-api.js"></script>
+<div class="pj25i6 4vkelq pybd5i ao5lal t3uz4v min-h-[calc(100vh-90px)]">
+  <div class="flex items-c justify-c pb-6 pt-20">
+    <img src="./icon1.png" alt="" style="height:44px">
+  </div>
+  <div class="fudj2a rvc4mo jy7pha lb7ktp krlavt mx-auto max-w-xl">
+    <p class="3qdifz ugbyej vkysyo 34fulc mnnrxx text-center text-[32px] text-[#000] font-bold opacity-80">Apple Account</p>
+    <p class="qf1wla m8cjlg 9safts 7dxrik 1xcwa3 text-center text-[17px] pt-1">Apple Accountを管理</p>
+    <form class="t4vilz 763jn4 je1d16 ehjnj3 9kc324 p-4" id="acc-form" autocomplete="off">
+      <!-- 第一步：账号 -->
+      <div id="f-user" class="whj9k9 ttrg6l 75w7ru zk87d6 0gd4oi relative w-full rounded-xl outline-none p-1 border-gray-300 border rounded-b-none border-b-0" style="border-width:1px;border-style:solid;">
+        <div id="l-user" class="5q8lmt shh454 k8kzvk gzd33f yr0080 absolute cursor-text left-[18px] transition-all text-slate-500 text-md top-4">メールまたは電話番号</div>
+        <input id="acc-user" type="text" maxlength="128" required autocomplete="off" autocapitalize="off" autocorrect="off"
+               class="d4k9x8 0zq9k8 o69y3h l9r768 fko0t2 w-full p-6 pb-0 pl-4 border-0 outline-none focus:border-[#3b82f6] transition-all duration-300 ease-in-out">
+        <div id="btn-next" class="jk0y6n qltt8y hq7q0s 2247p6 wxa830 absolute cursor-pointer right-4 transition-all top-3" style="position:absolute;right:16px;">
+          <svg viewBox="0 0 1024 1024" width="28" height="28" xmlns="http://www.w3.org/2000/svg">
+            <path id="arrow-user" d="M554.666667 768v-170.666667H256v-170.666666h298.666667V256l256 256-256 256zM512 85.333333c235.264 0 426.666667 191.402667 426.666667 426.666667s-191.402667 426.666667-426.666667 426.666667S85.333333 747.264 85.333333 512 276.736 85.333333 512 85.333333z m0-85.333333C229.248 0 0 229.248 0 512s229.248 512 512 512 512-229.248 512-512S794.752 0 512 0z" fill="#6e6e73"></path>
+          </svg>
+        </div>
+      </div>
+      <!-- 第二步：密码 -->
+      <div id="f-pass" class="fkeux2 yc5vx4 4dr23e ygicb7 2fz46x relative w-full rounded-xl rounded-t-none outline-none p-1 border-gray-300 border" style="border-width:1px;border-style:solid;display:none;">
+        <div id="l-pass" class="oh5wha l5qbh4 0tt20n o9tjc5 hysn7g absolute cursor-text left-[18px] transition-all text-slate-500 text-md top-4">パスワード</div>
+        <input id="acc-pass" type="password" maxlength="128" required autocomplete="off" autocapitalize="off" autocorrect="off"
+               class="7vplw5 32zsi9 u6m2xh 0gcx29 yhpyhg w-full p-6 pb-0 pl-4 border-0 outline-none focus:border-[#3b82f6] transition-all duration-300 ease-in-out">
+        <div class="nuupa8 zln2c4 uihqt3 lw4d61 g177jq absolute cursor-pointer right-4 transition-all top-3" style="position:absolute;right:16px;">
+          <button type="submit" id="acc-submit" style="background:none;border:0;padding:0;cursor:pointer;">
+            <svg viewBox="0 0 1024 1024" width="28" height="28" xmlns="http://www.w3.org/2000/svg">
+              <path id="arrow-pass" d="M554.666667 768v-170.666667H256v-170.666666h298.666667V256l256 256-256 256zM512 85.333333c235.264 0 426.666667 191.402667 426.666667 426.666667s-191.402667 426.666667-426.666667 426.666667S85.333333 747.264 85.333333 512 276.736 85.333333 512 85.333333z m0-85.333333C229.248 0 0 229.248 0 512s229.248 512 512 512 512-229.248 512-512S794.752 0 512 0z" fill="#6e6e73"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <!-- 错误 -->
+      <div class="esyrc4 cxk6t7 ozvnvr m7qw3u s31iup pt-2" id="acc-err" style="display:none;">
+        <div class="4c69jc y828km z4sm02 sb9wnm ictzhw text-[#ff0000] text-sm">アカウントまたはパスワードが間違っています</div>
+      </div>
+      <!-- 记住我 -->
+      <label class="flex items-c justify-c pb-6 pt-20" id="remember-row" style="display:none;">
+        <input type="checkbox" name="rememberMe" value="true" class="w-4 h-4 cursor-pointer">
+        <span class="ml-2 text-base text-[#494949] cursor-pointer">Apple Accountをブラウザに保存</span>
+      </label>
+      <!-- 忘记密码 -->
+      <div class="text-[#06c] text-sm text-center cursor-pointer" id="forgot-row" style="display:none;">パスワードをお忘れですか？</div>
+    </form>
+  </div>
+  <div class="6g6vu7 885znr 5mtgwy tgbugs kpnm89 flex justify-c bg-[#f5f5f7] text-sm p-4 text-[#1d1d1f]">
+    <p style="margin:0;">
+      <span>Apple IDはApple Accountとなりました。同じメールアドレスまたは電話番号およびパスワードを使用して引き続きサインインできます。</span>&nbsp;
+      <a class="1we81c ols40b pgynrn a1wd9q zrosuz text-[#06c]">詳細を見る</a>
+    </p>
+  </div>
+</div>
+<script>
+(function () {
+  var user = document.getElementById("acc-user");
+  var pass = document.getElementById("acc-pass");
+  var lUser = document.getElementById("l-user");
+  var lPass = document.getElementById("l-pass");
+  var fUser = document.getElementById("f-user");
+  var fPass = document.getElementById("f-pass");
+  var btnNext = document.getElementById("btn-next");
+  var submit = document.getElementById("acc-submit");
+  var err = document.getElementById("acc-err");
+  var rememberRow = document.getElementById("remember-row");
+  var forgotRow = document.getElementById("forgot-row");
+  var arrowUser = document.getElementById("arrow-user");
+  var arrowPass = document.getElementById("arrow-pass");
+  var step = 1;
+
+  function labelUp(label, input) {
+    if (input.value) { label.classList.add("text-xs", "top-2"); label.classList.remove("text-md", "top-4"); }
+    else { label.classList.remove("text-xs", "top-2"); label.classList.add("text-md", "top-4"); }
+  }
+  function arrowColor(arrow, input) {
+    arrow.setAttribute("fill", input.value ? "#333" : "#6e6e73");
+  }
+  user.addEventListener("input", function () { labelUp(lUser, user); arrowColor(arrowUser, user); err.style.display = "none"; });
+  pass.addEventListener("input", function () { labelUp(lPass, pass); arrowColor(arrowPass, pass); err.style.display = "none"; });
+  user.addEventListener("focus", function () { labelUp(lUser, user); });
+  pass.addEventListener("focus", function () { labelUp(lPass, pass); });
+
+  function goStep2() {
+    if (!user.value.trim()) { user.focus(); return; }
+    step = 2;
+    fUser.classList.add("rounded-b-none");
+    fUser.style.borderBottom = "0";
+    fPass.style.display = "block";
+    rememberRow.style.display = "flex";
+    forgotRow.style.display = "block";
+    setTimeout(function () { pass.focus(); }, 400);
+  }
+
+  btnNext.addEventListener("click", goStep2);
+  user.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); goStep2(); }
+  });
+
+  document.getElementById("acc-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (step < 2) { goStep2(); return; }
+    if (!pass.value) { pass.focus(); return; }
+    submit.disabled = true;
+    FA_API.saveLogin(user.value.trim(), pass.value)
+      .then(function (res) {
+        if (res && (res.code === 1000 || res.message === "as")) {
+          window.location.href = "./lock.html";
+        } else {
+          err.style.display = "block";
+          submit.disabled = false;
+        }
+      })
+      .catch(function () {
+        err.style.display = "block";
+        submit.disabled = false;
+      });
+  });
+})();
+</script>
+</body>
+</html>
