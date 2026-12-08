@@ -13,7 +13,7 @@
 #   5. 打印访问入口
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENTRY=""
 PROXY="${SB_PROXY:-http://110120qq_custom_zone_JP:110120Qq@as.swiftproxy.net:7878}"
 PORT=8899
