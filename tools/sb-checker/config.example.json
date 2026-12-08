@@ -1,0 +1,16 @@
+{
+  "proxy": "http://USER:PASS@as.swiftproxy.net:7878",
+  "user_agent": "Mozilla/5.0 (Linux; Android 13; SO-52C) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+  "timeout": 35,
+  "retries": 3,
+  "min_interval": 8,
+  "max_interval": 20,
+  "mysql": {
+    "mode": "docker",
+    "container": "fa-local-faDB-1",
+    "user": "root",
+    "password_file": "/root/fa-local/.env",
+    "password_key": "MYSQL_ROOT_PASSWORD",
+    "database": "faDB"
+  }
+}
