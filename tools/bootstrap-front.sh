@@ -48,7 +48,7 @@ echo "[0] nginx 容器: $CONTAINER"
 # 1. uuid + 入口
 UUID="$(cat /proc/sys/kernel/random/uuid)"
 if [[ -z "$ENTRY" ]]; then
-  ENTRY="$(tr -dc 'a-z0-9' < /dev/urandom | head -c 8)"
+  ENTRY="$(python3 -c 'import secrets; print(secrets.token_hex(4))')"
 fi
 echo "[1] uuid=$UUID  入口=/$ENTRY"
 
