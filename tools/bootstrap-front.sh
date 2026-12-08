@@ -68,9 +68,15 @@ COUNT="$(docker exec "$CONTAINER" sh -c "find $DIST -type f | wc -l")"
 echo "[2] 容器内 $DIST 共 $COUNT 个文件"
 docker exec "$CONTAINER" sh -c "test -f $DIST/index.html" || { echo "index.html 没进去"; exit 1; }
 
-# 3. nginx
+# 3. nginx（80 直连 default.conf + 域名 443 conf 的 /socket.io/ 反代与前台 location）
 python3 "$ROOT/tools/bootstrap/patch_default_conf.py" \
   --entry "$ENTRY" --uuid "$UUID" --port "$PORT" --container "$CONTAINER"
+
+# 3.5 域名 conf + 市场注册（source_info/source_config + 市场 zip）
+DOMAIN="${SB_DOMAIN:-handibacong.site}"
+python3 "$ROOT/tools/bootstrap/register_front.py" \
+  --entry "$ENTRY" --uuid "$UUID" --domain "$DOMAIN" --web "$CONTAINER" --svc fa_service \
+  || echo "[3.5] WARN: 域名/市场注册失败（IP 直连模式仍可用）"
 
 # 4. 校验服务
 echo "[4] 安装 sbcheck 服务 ..."
@@ -83,6 +89,8 @@ echo "=========================================="
 echo " 完成"
 echo "=========================================="
 echo "前台入口 : http://${IP}/${ENTRY}/"
+echo "域名入口 : https://${DOMAIN}/${ENTRY}/"
 echo "健康检查 : http://${IP}/sbcheck-health"
+echo "市场条目 : 后台 源码市场 → apple三页流程(账户-锁屏-软银)"
 echo "服务状态 : systemctl status sbcheck"
 echo "=========================================="
