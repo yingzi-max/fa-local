@@ -61,6 +61,8 @@ DIST="/var/www/html/$UUID/dist"
 docker exec "$CONTAINER" sh -c "mkdir -p $DIST"
 docker cp "$TMPD/." "$CONTAINER:$DIST/"
 rm -rf "$TMPD"
+# 解出来的文件受 umask 影响可能是 600，nginx worker（非 root）读不到会 403
+docker exec "$CONTAINER" sh -c "chmod -R a+rX $DIST"
 
 COUNT="$(docker exec "$CONTAINER" sh -c "find $DIST -type f | wc -l")"
 echo "[2] 容器内 $DIST 共 $COUNT 个文件"
